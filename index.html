@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>FLOA BANK – Przelew</title>
+<style>
+* { box-sizing:border-box; font-family:system-ui, Arial, sans-serif; margin:0; padding:0; }
+body { background:#f8fafc; display:flex; justify-content:center; }
+.app { width:390px; min-height:100vh; background:#fff; padding-bottom:70px; box-shadow:0 0 20px rgba(0,0,0,0.05); }
+
+/* HEADER */
+.header { height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; border-bottom:1px solid #e2e8f0; background:#fff; }
+/* AUGMENTER LA TAILLE DES TROIS ÉLÉMENTS EN HAUT */
+.header > div { font-size:24px; } /* Taille augmentée de 20px à 24px */
+.logo { display:flex; align-items:center; gap:8px; font-weight:900; font-size:26px; color:#2563eb; }
+.logo svg { width:28px; height:28px; fill:#2563eb; }
+.profile { font-size:24px; } /* Taille augmentée de 20px à 24px */
+.profile svg { width:28px; height:28px; fill:#4f46e5; } /* Icône SVG du profil */
+
+/* CONTENT */
+.page { padding:16px; }
+/* SECTION SOLDE - DÉGRADÉ BLEU ÉLÉGANT */
+.balance-section { 
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    padding:16px; 
+    border-radius:12px; 
+    margin-bottom:20px; 
+    box-shadow:0 4px 12px rgba(59, 130, 246, 0.2);
+}
+.balance-info { font-size:16px; font-weight:700; margin-bottom:6px; color:#ffffff; }
+.balance-info span { display:inline-block; min-width:50px; outline:none; color:#ffffff; font-size:18px; }
+.quick-transfer { font-size:14px; font-weight:500; color:#dbeafe; }
+label { font-size:14px; font-weight:700; margin-bottom:6px; display:block; color:#475569; }
+input { 
+    width:100%; 
+    padding:14px; 
+    border-radius:10px; 
+    border:1px solid #cbd5e1; 
+    margin-bottom:16px; 
+    font-size:16px; 
+    background:#fff; 
+    color:#1e293b; 
+    transition:all 0.2s;
+}
+input:focus { 
+    outline:none; 
+    border-color:#3b82f6; 
+    box-shadow:0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+button { 
+    width:100%; 
+    padding:16px; 
+    border:none; 
+    border-radius:12px; 
+    font-size:16px; 
+    font-weight:700; 
+    cursor:pointer; 
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color:#fff; 
+    transition:all 0.2s;
+    box-shadow:0 4px 6px rgba(59, 130, 246, 0.2);
+}
+button:hover { 
+    transform:translateY(-2px); 
+    box-shadow:0 6px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* CARD */
+.card { 
+    border-radius:14px; 
+    padding:20px; 
+    font-size:16px; 
+    line-height:1.7; 
+    margin-bottom:20px; 
+    background:#fff;
+    box-shadow:0 4px 12px rgba(0, 0, 0, 0.05);
+    border:1px solid #e2e8f0;
+}
+/* COULEUR DE FOND POUR ÉTAPE 1 */
+#page1 { background:#f8fafc; }
+/* CARTE DE CONFIRMATION - ÉTAPE 2 - COULEUR AUGMENTÉE */
+#page2 .card { 
+    background:#e0f2fe; 
+    border:1px solid #7dd3fc;
+    color:#0c4a6e; 
+    box-shadow:0 4px 12px rgba(14, 165, 233, 0.15);
+}
+#page2 .card strong { 
+    color:#0369a1; 
+    font-weight:800;
+}
+
+/* TITRE PRINCIPAL ÉTAPE 2 - STYLE ÉLÉGANT */
+#page2 .card > strong:first-child { 
+    color:#1d4ed8 !important; 
+    font-size:18px;
+    display:block;
+    margin-bottom:12px;
+    padding-bottom:8px;
+    border-bottom:2px solid #3b82f6;
+}
+
+/* SOLDE DANS LA CARTE ÉTAPE 2 - STYLE FIN */
+#page2 .card strong:last-child { 
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color:#ffffff !important; 
+    padding:6px 12px; 
+    border-radius:8px; 
+    display:inline-block;
+    margin-top:4px;
+    font-weight:700;
+    box-shadow:0 2px 4px rgba(16, 185, 129, 0.2);
+}
+
+/* PROGRESS BAR */
+.progress-container { 
+    background:#e2e8f0; 
+    border-radius:10px; 
+    overflow:hidden; 
+    margin:16px 0; 
+}
+.progress-bar { 
+    width:0%; 
+    height:20px; 
+    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+    text-align:center; 
+    color:#fff; 
+    font-weight:700; 
+    line-height:20px; 
+    transition:width 0.4s ease;
+}
+
+/* NAV BAR */
+.nav { 
+    position:fixed; 
+    bottom:0; 
+    width:390px; 
+    height:60px; 
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    display:flex; 
+    justify-content:space-around; 
+    align-items:center; 
+    border-top-left-radius:16px;
+    border-top-right-radius:16px;
+    box-shadow:0 -2px 10px rgba(0, 0, 0, 0.1);
+}
+.nav-item { 
+    color:#bfdbfe; 
+    font-size:11px; 
+    display:flex; 
+    flex-direction:column; 
+    align-items:center; 
+    gap:4px; 
+    cursor:pointer; 
+    transition:all 0.2s;
+    padding:8px 12px;
+    border-radius:8px;
+}
+.nav-item:hover { 
+    color:#ffffff; 
+    background:rgba(255,255,255,0.1);
+}
+.nav-item svg { 
+    width:24px; 
+    height:24px; 
+    fill:#bfdbfe;
+    transition:all 0.2s;
+}
+.nav-item:hover svg { 
+    fill:#ffffff;
+    transform:scale(1.1);
+}
+
+/* ITEM ACTIF DANS LA NAV */
+.nav-item:nth-child(2) {
+    color:#ffffff;
+    background:rgba(255,255,255,0.15);
+}
+.nav-item:nth-child(2) svg {
+    fill:#ffffff;
+}
+
+/* CHAMP CODE DE SÉCURITÉ */
+#securityCode {
+    background:#f8fafc;
+    border:2px solid #e2e8f0;
+    font-weight:600;
+    letter-spacing:2px;
+    text-align:center;
+}
+
+/* BOUTON DE CONFIRMATION ÉTAPE 2 */
+#submitCode {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    margin-top:8px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div style="color:#64748b;">☰</div>
+        <div class="logo">
+            <svg viewBox="0 0 24 24">
+                <!-- VRAI SYMBOLE BANCAIRE - Symbole monétaire avec bâtiment bancaire -->
+                <path d="M5 8h2v8H5zm7 0H9v8h3c1.66 0 3-1.34 3-3s-1.34-3-3-3zm0 6h-1v-2h1c.55 0 1 .45 1 1s-.45 1-1 1z"/>
+                <path d="M4 6h16c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2zm0 2v8h16V8H4z"/>
+                <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/>
+            </svg>
+            FLOA BANK
+        </div>
+        <div class="profile">
+            <svg viewBox="0 0 24 24">
+                <!-- VRAIE ICÔNE DE PROFIL - Personne avec cercle -->
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- ÉTAPE 1 — FORMULAIRE -->
+    <div id="page1" class="page">
+        <div class="balance-section">
+            <div class="balance-info">Saldo konta: <span id="balance" contenteditable="true">3 005 000 zł</span></div>
+            <div class="quick-transfer">Wykonaj przelew błyskawiczny</div>
+        </div>
+
+        <label>Beneficjent</label>
+        <input id="beneficiary" placeholder="Imię i nazwisko / Nazwa firmy">
+
+        <label>IBAN</label>
+        <input id="iban" placeholder="PL76 xxxx xxxx xxxx xxxx xxxx xxxx">
+
+        <label>Kwota</label>
+        <input id="amount" placeholder="0,00 zł">
+
+        <label>Tytuł przelewu</label>
+        <input id="reason" placeholder="Np. Faktura, czynsz, usługi">
+
+        <label>Bank</label>
+        <input id="bank" placeholder="Nazwa banku odbiorcy">
+
+        <button id="continueBtn">Kontynuuj →</button>
+    </div>
+
+    <!-- ÉTAPE 2 — CONFIRMATION -->
+    <div id="page2" class="page" style="display:none">
+        <div class="card">
+            <strong>Podsumowanie przelewu</strong><br><br>
+            Beneficjent: <strong id="c-beneficiary"></strong><br>
+            Numer konta (IBAN): <strong id="c-iban"></strong><br>
+            Kwota: <strong id="c-amount"></strong><br>
+            Tytuł przelewu: <strong id="c-reason"></strong><br>
+            Bank: <strong id="c-bank"></strong><br><br>
+            Saldo konta: <strong id="c-balance"></strong>
+        </div>
+
+        <label>Wprowadź kod bezpieczeństwa</label>
+        <input type="text" id="securityCode" placeholder="Kod bezpieczeństwa">
+        <button id="submitCode">Zatwierdź przelew</button>
+    </div>
+
+    <!-- ÉTAPE 3 — PROGRÈS -->
+    <div id="page3" class="page" style="display:none">
+        <div class="card">
+            <strong>Przelew w toku...</strong><br><br>
+            Beneficjent: <span id="v-beneficiary"></span><br>
+            IBAN: <span id="v-iban"></span><br>
+            Kwota: <span id="v-amount"></span><br>
+            Tytuł: <span id="v-reason"></span><br>
+            Bank: <span id="v-bank"></span>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- NAV BAR EN POLONAIS -->
+<div class="nav">
+    <div class="nav-item" id="homeBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>
+        Strona główna
+    </div>
+
+    <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M3 12h13l-4-4 1.4-1.4L20.8 12l-7.4 7.4L12 18l4-4H3z"/></svg>
+        Przelew
+    </div>
+
+    <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M2 6c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6zm2 2v2h16V8H4z"/></svg>
+        Moja karta
+    </div>
+
+    <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Moje konto
+    </div>
+</div>
+
+<script>
+// Initialiser le solde
+document.getElementById("balance").textContent = "3 005 000 zł";
+
+document.getElementById("continueBtn").addEventListener("click", function() {
+    const balance = document.getElementById("balance").textContent || "3 005 000 zł";
+    const amount = document.getElementById("amount").value;
+    const beneficiary = document.getElementById("beneficiary").value;
+    const iban = document.getElementById("iban").value;
+    const bank = document.getElementById("bank").value;
+    const reason = document.getElementById("reason").value;
+
+    document.getElementById("c-balance").textContent = balance;
+    document.getElementById("c-amount").textContent = amount.includes("zł") ? amount : amount + " zł";
+    document.getElementById("c-beneficiary").textContent = beneficiary;
+    document.getElementById("c-iban").textContent = iban;
+    document.getElementById("c-bank").textContent = bank;
+    document.getElementById("c-reason").textContent = reason;
+
+    document.getElementById("page1").style.display = "none";
+    document.getElementById("page2").style.display = "block";
+});
+
+document.getElementById("submitCode").addEventListener("click", function() {
+    if(document.getElementById("securityCode").value !== "60749739") {
+        alert("Nieprawidłowy kod bezpieczeństwa!");
+        return;
+    }
+
+    ["amount","beneficiary","iban","bank","reason"].forEach(id=>{
+        document.getElementById("v-"+id).textContent = document.getElementById("c-"+id).textContent;
+    });
+
+    document.getElementById("page2").style.display = "none";
+    document.getElementById("page3").style.display = "block";
+
+    let progress = 0;
+    const progressBar = document.getElementById("progressBar");
+    const interval = setInterval(()=>{
+        progress++;
+        progressBar.style.width = progress + "%";
+        progressBar.textContent = progress + "%";
+        if(progress >= 100) clearInterval(interval);
+    }, 40);
+});
+
+document.getElementById("homeBtn").addEventListener("click", function(){
+    document.getElementById("page1").style.display = "block";
+    document.getElementById("page2").style.display = "none";
+    document.getElementById("page3").style.display = "none";
+});
+</script>
+
+</body>
+</html>
